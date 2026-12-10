@@ -14,7 +14,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.resources.Identifier;
 import software.hibiscus.hibiscuslib.HibiscusLib;
 
@@ -140,7 +144,11 @@ public final class HibiscusTheme {
     // Draws a sprite key's nine-slice stretched over the rectangle.
     public void draw(GuiGraphicsExtractor graphics, String spriteKey, int x, int y, int width, int height) {
         if (width > 0 && height > 0) {
+            //? if >=26.4 {
+            /*graphics.blitSprite(GuiPipeline.TEXTURED, sprite(spriteKey), x, y, width, height);
+            *///?} else {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteKey), x, y, width, height);
+            //?}
         }
     }
 

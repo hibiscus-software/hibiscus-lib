@@ -4,9 +4,9 @@ plugins {
     id 'net.neoforged.gradle.userdev' version '7.1.39'
 }
 
-tasks.named('wrapper', Wrapper).configure {
-    distributionType = Wrapper.DistributionType.BIN
-}
+// This script builds one Minecraft version: Stonecutter applies it to each versions/<minecraft_version> subproject
+// (see stonecutter.json and docs/VERSIONS.md), whose gradle.properties sets minecraft_version, neo_version and the rest.
+// Sources are the shared src/ tree; for versions other than the active one Stonecutter compiles a processed copy.
 
 // Full version is <mod_version>+<minecraft_version>, e.g. 1.0.0+26.3 (SemVer build metadata).
 version = "${mod_version}+${minecraft_version}"
@@ -29,9 +29,9 @@ sourceSets {
     }
 }
 
-def apiVersion = (file('src/api/java/software/hibiscus/hibiscuslib/api/HibiscusLibApi.java').getText('UTF-8') =~ /API_VERSION = "([^"]+)"/)[0][1]
-// The API uses Minecraft and NeoForge types, so each Minecraft version's branch builds its own jar of the same API
-// version: hibiscuslib-api-1.0.0+26.3.jar here.
+def apiVersion = (rootProject.file('src/api/java/software/hibiscus/hibiscuslib/api/HibiscusLibApi.java').getText('UTF-8') =~ /API_VERSION = "([^"]+)"/)[0][1]
+// The API uses Minecraft and NeoForge types, so each Minecraft version builds its own jar of the same API version:
+// hibiscuslib-api-1.0.0+26.3.jar, hibiscuslib-api-1.0.0+26.4.jar.
 def apiArtifactVersion = "${apiVersion}+${minecraft_version}"
 
 sourceSets.main.resources {
@@ -65,7 +65,8 @@ runs {
         systemProperty 'forge.logging.markers', 'REGISTRIES'
         systemProperty 'forge.logging.console.level', 'debug'
 
-        workingDirectory project.layout.projectDirectory.dir('run').dir(name)
+        // run/<minecraft_version>/<run>, at the root, so each version keeps its own worlds and screenshots.
+        workingDirectory rootProject.layout.projectDirectory.dir('run').dir(minecraft_version).dir(name)
 
         modSource project.sourceSets.main
         modSource project.sourceSets.api
@@ -86,7 +87,7 @@ runs {
     }
 
     // Opens a flat creative world, screenshots the button bar and widget gallery at each GUI scale into
-    // run/screenshotClient/screenshots/, then quits. The README's images come from here.
+    // run/<minecraft_version>/screenshotClient/screenshots/, then quits. The README's images come from here.
     screenshotClient {
         runType 'client'
         modSource project.sourceSets.screenshots
@@ -95,7 +96,7 @@ runs {
     }
 
     clientData {
-        arguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        arguments.addAll '--mod', project.mod_id, '--all', '--output', rootProject.file('src/generated/resources/').getAbsolutePath(), '--existing', rootProject.file('src/main/resources/').getAbsolutePath()
     }
 }
 
@@ -104,9 +105,13 @@ configurations {
     runtimeClasspath.extendsFrom localRuntime
 }
 
+// -Pneo_floor swaps neo_version for neo_version_floor, the oldest build in neo_version_range, to run the classes
+// compiled against neo_version on it (see build.yml). A plain -Pneo_version=... would reach every version's subproject.
+def neoVersion = providers.gradleProperty('neo_floor').isPresent() ? neo_version_floor : neo_version
+
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-    apiCompileOnly "net.neoforged:neoforge:${neo_version}"
+    implementation "net.neoforged:neoforge:${neoVersion}"
+    apiCompileOnly "net.neoforged:neoforge:${neoVersion}"
     // Passes the API's classes on to builds that include this one (includeBuild, see docs/DEPENDING.md); the
     // published jars already contain them, and file dependencies aren't written to the POM.
     api files(sourceSets.api.output)
@@ -114,7 +119,7 @@ dependencies {
     // Optional integration: compiled against, never required at runtime. The dev client runs with it.
     // EMI has no 26.3 build to compile against yet, so its bridge goes through reflection (RecipeViewers).
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-    // -Pno_jei leaves JEI out of the dev runs, for NeoForge builds older than JEI supports (26.3.0.0-beta).
+    // -Pno_jei leaves JEI out of the dev runs, for NeoForge builds older than JEI supports (the x.0.0-beta ones).
     if (!providers.gradleProperty('no_jei').isPresent()) {
         localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
     }
@@ -124,7 +129,7 @@ tasks.withType(ProcessResources).configureEach {
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            neo_version            : neoVersion,
             neo_version_range      : neo_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
@@ -145,7 +150,7 @@ def apiJar = tasks.register('apiJar', Jar) {
     archiveBaseName = "${mod_id}-api"
     archiveVersion = apiArtifactVersion
     from sourceSets.api.output
-    from('LICENSE') { rename { apiLicenseName } }
+    from(rootProject.file('LICENSE')) { rename { apiLicenseName } }
 }
 def apiSourcesJar = tasks.register('apiSourcesJar', Jar) {
     archiveBaseName = "${mod_id}-api"
@@ -203,7 +208,7 @@ publishing {
         // ./gradlew publishAllPublicationsToProjectRepository: a local file repo under repo/ (git-ignored).
         maven {
             name = 'project'
-            url = "file://${project.projectDir}/repo"
+            url = "file://${rootProject.projectDir}/repo"
         }
         // release.yml publishes here with GITHUB_TOKEN; see docs/RELEASING.md and docs/DEPENDING.md.
         maven {
@@ -228,7 +233,7 @@ tasks.named('jar', Jar).configure {
     def licenseName = "LICENSE_${mod_id}"
     // The API's classes are part of the mod at runtime.
     from sourceSets.api.output
-    from('LICENSE') {
+    from(rootProject.file('LICENSE')) {
         rename { licenseName }
     }
 }

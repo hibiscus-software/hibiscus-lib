@@ -117,6 +117,23 @@ public class ScrollPanel extends AbstractContainerWidget {
         }
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if >=26.4 {
+    /*@Override
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
+        extractScrollbar(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         Panel.drawBackground(graphics, style, getX(), getY(), getWidth(), getHeight());
@@ -126,13 +143,22 @@ public class ScrollPanel extends AbstractContainerWidget {
         for (AbstractWidget child : children) {
             if (child.getBottom() >= getY() && child.getY() <= getBottom()) {
                 // Outside the panel nothing underneath is hovered, even where a child pokes out of the clip.
+                //? if >=26.4 {
+                /*if (inside) {
+                    child.extractRenderState(graphics);
+                } else {
+                    graphics.extractWithoutMouse(() -> child.extractRenderState(graphics));
+                }
+                *///?} else {
                 child.extractRenderState(graphics, inside ? mouseX : -1, inside ? mouseY : -1, a);
+                //?}
             }
         }
         graphics.disableScissor();
         extractScrollbar(graphics, mouseX, mouseY);
     }
 
+    //? if <26.4
     @Override
     protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (scrollable()) {

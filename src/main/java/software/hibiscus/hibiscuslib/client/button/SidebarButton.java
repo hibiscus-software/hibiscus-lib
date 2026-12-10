@@ -16,7 +16,11 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import software.hibiscus.hibiscuslib.HibiscusLib;
@@ -71,12 +75,22 @@ public class SidebarButton extends AbstractButton {
         }
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        extractContents(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         HibiscusTheme theme = HibiscusTheme.current();
         Component tooltip = spec.tooltip().get();
         setMessage(tooltip);
-        if (isHoveredOrFocused()) {
+        if (isHighlighted()) {
             theme.draw(graphics, HibiscusTheme.SPRITE_SIDEBAR_HOVER, getX() - 1, getY() - 1, SIZE + 2, SIZE + 2);
         }
         drawIcon(graphics, spec.icon(), getX(), getY());
@@ -86,10 +100,29 @@ public class SidebarButton extends AbstractButton {
         }
     }
 
+    //? if <26.4 {
+    // 26.4's names for these (visible is protected from 26.4), so ButtonBar uses one name on every Minecraft version.
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+
+    public boolean isHighlighted() {
+        return isHoveredOrFocused();
+    }
+    //?}
+
     // Shared with the edit screen, which draws the same icons.
     static void drawIcon(GuiGraphicsExtractor graphics, ButtonIcon icon, int x, int y) {
         switch (icon) {
+            //? if >=26.4 {
+            /*case ButtonIcon.Sprite sprite -> graphics.blitSprite(GuiPipeline.TEXTURED, sprite.sprite(), x, y, SIZE, SIZE);
+            *///?} else {
             case ButtonIcon.Sprite sprite -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite.sprite(), x, y, SIZE, SIZE);
+            //?}
             case ButtonIcon.Item item -> graphics.item(item.stack().get(), x, y);
         }
     }

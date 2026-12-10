@@ -14,7 +14,11 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.PlayerFaceExtractor;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ResolvableProfile;
@@ -28,7 +32,11 @@ public interface Icon {
     void draw(GuiGraphicsExtractor graphics, int x, int y);
 
     static Icon sprite(Identifier sprite) {
+        //? if >=26.4 {
+        /*return (graphics, x, y) -> graphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, 16, 16);
+        *///?} else {
         return (graphics, x, y) -> graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, 16, 16);
+        //?}
     }
 
     static Icon item(ItemStack stack) {

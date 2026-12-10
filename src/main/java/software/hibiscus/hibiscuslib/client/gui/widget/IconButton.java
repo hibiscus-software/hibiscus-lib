@@ -36,7 +36,7 @@ public class IconButton extends HibiscusButton {
 
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        if (!flat || isHoveredOrFocused() || !active) {
+        if (!flat || isHighlighted() || !active) {
             extractBackground(graphics);
         }
         int offset = isPressed() ? 1 : 0;

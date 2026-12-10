@@ -60,7 +60,7 @@ public class ItemSlotWidget extends HibiscusWidget {
             graphics.item(item, getX() + 1, getY() + 1);
             graphics.itemDecorations(font(), item, getX() + 1, getY() + 1);
         }
-        if (isHoveredOrFocused()) {
+        if (isHighlighted()) {
             graphics.fill(getX() + 1, getY() + 1, getRight() - 1, getBottom() - 1, theme.color(HibiscusTheme.HOVER));
         }
         if (isHovered() && !item.isEmpty()) {

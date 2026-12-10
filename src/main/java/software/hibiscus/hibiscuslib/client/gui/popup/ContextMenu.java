@@ -16,7 +16,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import software.hibiscus.hibiscuslib.client.gui.HibiscusTheme;
 import software.hibiscus.hibiscuslib.client.gui.Icon;
 import software.hibiscus.hibiscuslib.client.gui.widget.HibiscusButton;
@@ -63,8 +62,8 @@ public class ContextMenu extends Popup {
 
     @Override
     public void position(int screenWidth, int screenHeight) {
-        setPosition(Mth.clamp(anchorX, 2, Math.max(2, screenWidth - getWidth() - 2)),
-                Mth.clamp(anchorY, 2, Math.max(2, screenHeight - getHeight() - 2)));
+        setPosition(Math.clamp(anchorX, 2, Math.max(2, screenWidth - getWidth() - 2)),
+                Math.clamp(anchorY, 2, Math.max(2, screenHeight - getHeight() - 2)));
     }
 
     @Override
@@ -114,7 +113,7 @@ public class ContextMenu extends Popup {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
             HibiscusTheme theme = theme();
             Font font = font();
-            if (active && isHoveredOrFocused()) {
+            if (active && isHighlighted()) {
                 graphics.fill(getX(), getY(), getRight(), getBottom(), theme.color(HibiscusTheme.SELECTION));
             }
             if (item.icon() != Icon.NONE) {

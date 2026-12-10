@@ -20,7 +20,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.PreeditEvent;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import software.hibiscus.hibiscuslib.client.gui.HibiscusTheme;
 
 // A themed multi-line text field (quest descriptions, notes, anything longer than a line), with a placeholder while
@@ -117,6 +116,16 @@ public class TextArea extends AbstractWidget {
 
     // ---- drawing ----
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         HibiscusTheme theme = HibiscusTheme.current();
@@ -124,13 +133,17 @@ public class TextArea extends AbstractWidget {
                 getX(), getY(), getWidth(), getHeight());
         // Vanilla's scrollbar sits just right of the box: keep it out, and draw the theme's there instead.
         graphics.enableScissor(getX(), getY(), box.getRight(), getBottom());
+        //? if >=26.4 {
+        /*box.extractRenderState(graphics);
+        *///?} else {
         box.extractRenderState(graphics, mouseX, mouseY, a);
+        //?}
         graphics.disableScissor();
         int max = box.maxScrollAmount();
         if (max > 0) {
             int track = getHeight() - 2;
             int content = max + getHeight();
-            int thumb = Mth.clamp(track * getHeight() / content, 8, track);
+            int thumb = Math.clamp(track * getHeight() / content, 8, Math.max(8, track));
             int thumbY = getY() + 1 + (int) Math.round((track - thumb) * box.scrollAmount() / max);
             boolean hot = mouseX >= box.getRight() && mouseX < getRight() && mouseY >= getY() && mouseY < getBottom();
             ThemedScrollbar.draw(graphics, getRight() - ThemedScrollbar.WIDTH - 1, getY() + 1, track, thumbY, thumb, hot);

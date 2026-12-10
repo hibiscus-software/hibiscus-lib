@@ -93,7 +93,7 @@ public final class ButtonBar {
             } catch (RuntimeException e) {
                 visible = false;
             }
-            button.visible = visible;
+            button.setVisible(visible);
             button.active = visible;
             if (visible) {
                 shown.add(button);
@@ -108,7 +108,7 @@ public final class ButtonBar {
             int[] position = positions.get(i);
             if (position == null) {
                 // No room on this screen: left out rather than drawn off screen or over the panel.
-                button.visible = false;
+                button.setVisible(false);
                 button.active = false;
             } else {
                 button.setPosition(position[0], position[1]);
@@ -137,7 +137,7 @@ public final class ButtonBar {
     public static List<Rect2i> areas() {
         List<Rect2i> areas = new ArrayList<>();
         for (SidebarButton button : current) {
-            if (button.visible) {
+            if (button.isVisible()) {
                 areas.add(new Rect2i(button.getX() - 1, button.getY() - 1, SidebarButton.SIZE + 2, SidebarButton.SIZE + 2));
             }
         }

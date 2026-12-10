@@ -46,7 +46,7 @@ public class ToggleButton extends HibiscusButton {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         HibiscusTheme theme = theme();
-        if (isHoveredOrFocused()) {
+        if (isHighlighted()) {
             graphics.fill(getX(), getY(), getRight(), getBottom(), theme.color(HibiscusTheme.HOVER));
         }
         int switchX = getRight() - SWITCH_WIDTH - 2;

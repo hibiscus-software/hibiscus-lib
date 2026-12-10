@@ -22,7 +22,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import software.hibiscus.hibiscuslib.button.ButtonSpec;
 import software.hibiscus.hibiscuslib.button.HibiscusButtons;
 import software.hibiscus.hibiscuslib.client.gui.HibiscusTheme;
@@ -68,7 +67,7 @@ public class EditButtonsScreen extends Screen {
 
     @Override
     protected void init() {
-        panelHeight = Mth.clamp(HEADER + FOOTER + rows.size() * ROW_HEIGHT + 8, 120, height - 20);
+        panelHeight = Math.clamp(HEADER + FOOTER + rows.size() * ROW_HEIGHT + 8, 120, Math.max(120, height - 20));
         panelX = (width - PANEL_WIDTH) / 2;
         panelY = (height - panelHeight) / 2;
         listTop = panelY + HEADER;
@@ -103,6 +102,16 @@ public class EditButtonsScreen extends Screen {
         minecraft.gui.setScreen(parent);
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         HibiscusTheme theme = HibiscusTheme.current();
@@ -140,7 +149,11 @@ public class EditButtonsScreen extends Screen {
             graphics.fill(panelX + 8, y, panelX + PANEL_WIDTH - 8, y + ROW_HEIGHT, theme.color(HibiscusTheme.PANEL_HIGHLIGHT));
             extractRow(graphics, theme, dragging, y, true);
         }
+        //? if >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
         super.extractRenderState(graphics, mouseX, mouseY, a);
+        //?}
     }
 
     private void extractRow(GuiGraphicsExtractor graphics, HibiscusTheme theme, Identifier id, int y, boolean hovered) {
@@ -187,8 +200,8 @@ public class EditButtonsScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (dragging != null) {
-            dragY = Mth.clamp(event.y(), listTop, listTop + listHeight);
-            int target = Mth.clamp((int) ((dragY - listTop + scroll) / ROW_HEIGHT), 0, rows.size() - 1);
+            dragY = Math.clamp(event.y(), listTop, listTop + listHeight);
+            int target = Math.clamp((int) ((dragY - listTop + scroll) / ROW_HEIGHT), 0, Math.max(0, rows.size() - 1));
             int from = rows.indexOf(dragging);
             if (target != from) {
                 rows.remove(from);
@@ -230,7 +243,7 @@ public class EditButtonsScreen extends Screen {
     }
 
     private void clampScroll() {
-        scroll = Mth.clamp(scroll, 0, Math.max(0, rows.size() * ROW_HEIGHT - listHeight));
+        scroll = Math.clamp(scroll, 0, Math.max(0, rows.size() * ROW_HEIGHT - listHeight));
     }
 
     private int rowY(int index) {

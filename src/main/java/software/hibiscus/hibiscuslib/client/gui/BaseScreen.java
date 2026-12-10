@@ -105,13 +105,31 @@ public abstract class BaseScreen extends Screen {
 
     // ---- Drawing
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        extractRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         boolean covered = !popups.isEmpty();
         int screenMouseX = covered ? -1 : mouseX;
         int screenMouseY = covered ? -1 : mouseY;
         extractPanel(graphics, screenMouseX, screenMouseY, a);
+        //? if >=26.4 {
+        /*if (covered) {
+            graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+        } else {
+            super.extractRenderState(graphics);
+        }
+        *///?} else {
         super.extractRenderState(graphics, screenMouseX, screenMouseY, a);
+        //?}
         extractForeground(graphics, screenMouseX, screenMouseY, a);
         HibiscusTheme theme = HibiscusTheme.current();
         Popup top = popups.peek();
@@ -121,7 +139,15 @@ public abstract class BaseScreen extends Screen {
                 graphics.fill(0, 0, width, height, theme.color(HibiscusTheme.OVERLAY));
             }
             boolean live = popup == top;
+            //? if >=26.4 {
+            /*if (live) {
+                popup.extractRenderState(graphics);
+            } else {
+                graphics.extractWithoutMouse(() -> popup.extractRenderState(graphics));
+            }
+            *///?} else {
             popup.extractRenderState(graphics, live ? mouseX : -1, live ? mouseY : -1, a);
+            //?}
         }
     }
 
@@ -201,10 +227,15 @@ public abstract class BaseScreen extends Screen {
             if (!listener.isMouseOver(x, y)) {
                 continue;
             }
-            if (listener instanceof ItemSlotWidget slot && slot.visible && !slot.stack().isEmpty()) {
+            if (listener instanceof ItemSlotWidget slot && slot.isVisible() && !slot.stack().isEmpty()) {
                 return slot;
             }
-            if (listener instanceof ContainerEventHandler container && (!(listener instanceof AbstractWidget widget) || widget.visible)) {
+            //? if >=26.4 {
+            /*boolean shown = !(listener instanceof AbstractWidget widget) || widget.isVisible();
+            *///?} else {
+            boolean shown = !(listener instanceof AbstractWidget widget) || widget.visible;
+            //?}
+            if (listener instanceof ContainerEventHandler container && shown) {
                 ItemSlotWidget slot = findSlot(container.children(), x, y);
                 if (slot != null) {
                     return slot;

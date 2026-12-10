@@ -17,7 +17,11 @@ import org.jspecify.annotations.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else {
 import net.minecraft.client.renderer.RenderPipelines;
+//?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.ClickEvent;
@@ -354,7 +358,11 @@ public final class TextLayout {
         int muted = HibiscusTheme.current().textMuted();
         for (Line line : layout(font, width)) {
             if (line.image() != null) {
+                //? if >=26.4 {
+                /*graphics.blit(GuiPipeline.TEXTURED, line.image().texture(), x + line.x(), y + line.y(), 0, 0,
+                *///?} else {
                 graphics.blit(RenderPipelines.GUI_TEXTURED, line.image().texture(), x + line.x(), y + line.y(), 0, 0,
+                //?}
                         line.imageWidth(), line.imageHeight(), line.imageWidth(), line.imageHeight());
                 continue;
             }
@@ -371,7 +379,11 @@ public final class TextLayout {
     // The inline item icons on a line, drawn over their placeholders at text height.
     private void drawIcons(GuiGraphicsExtractor graphics, Font font, Line line, int x, int y) {
         double[] cursor = {line.x()};
+        //? if >=26.4 {
+        /*line.text().visitUnbounded((style, text) -> {
+        *///?} else {
         line.text().visit((style, text) -> {
+        //?}
             int segment = font.width(FormattedText.of(text, style));
             ItemStack item = itemOf(style);
             if (item != null) {
@@ -407,7 +419,11 @@ public final class TextLayout {
                 continue;
             }
             double[] cursor = {line.x()};
+            //? if >=26.4 {
+            /*return line.text().visitUnbounded((style, text) -> {
+            *///?} else {
             return line.text().visit((style, text) -> {
+            //?}
                 int segment = font.width(FormattedText.of(text, style));
                 if (relX >= cursor[0] && relX < cursor[0] + segment) {
                     return Optional.of(style);

@@ -5,10 +5,11 @@ All notable changes to Hibiscus Lib are listed here, newest first. The format fo
 
 ## Versioning
 
-Versions are `MAJOR.MINOR.PATCH+MINECRAFT` (for example `1.0.0+26.3`), set by `mod_version` and `minecraft_version` in
-`gradle.properties`, and each is released as the tag `vMAJOR.MINOR.PATCH+MINECRAFT`. Each Minecraft version has its own
-branch and its own changelog; this one is Minecraft 26.3's (`main`). The same version number on two Minecraft versions
-has the same changes.
+Versions are `MAJOR.MINOR.PATCH`, set by `mod_version` in `gradle.properties`, and each is released as the tag
+`vMAJOR.MINOR.PATCH` with a jar for every supported Minecraft version, named `MAJOR.MINOR.PATCH+MINECRAFT` (for example
+`1.5.0+26.4`). They're built from the same sources, so the same version has the same changes on every Minecraft
+version, and this changelog covers them all. (Up to 1.4.1, each Minecraft version had its own branch and tags,
+`v1.4.1+26.3`.)
 
 - **PATCH** (1.0.0 → 1.0.1): bug fixes and small tweaks. Configs and saved data carry over untouched, and no public
   type or method changes.
@@ -23,6 +24,24 @@ Changes land under **Unreleased** as they're made; when a version is released, t
 date. How to cut a release is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## [Unreleased]
+
+Suggested version: **1.5.0** (Minecraft 26.4, and the toolkit's new methods).
+
+### Added
+
+- **Minecraft 26.4.** Each release now has a jar for 26.4 (NeoForge 26.4.0.0-beta or later) as well as 26.3, with
+  the same features. Hibiscus Teams and Hibiscus Quests depend on the one for their Minecraft version
+  (`1.5.0+26.4`).
+- `isHighlighted()`, `isVisible()` and `setVisible(...)` on `HibiscusWidget`, `HibiscusButton` and `SidebarButton`
+  on 26.3, so code on the toolkit uses 26.4's names on both versions. The toolkit's render methods keep their
+  `(graphics, mouseX, mouseY, a)` parameters on 26.4 (see docs/API.md).
+
+### Changed
+
+- **One source tree for every Minecraft version.** The build uses Stonecutter (docs/VERSIONS.md) instead of a branch
+  per version; releases are tagged `vX.Y.Z` and ship every version's jars (docs/RELEASING.md).
+- For `includeBuild`, consumers substitute `project(":<minecraft_version>")` instead of `project(':')`, and need
+  Gradle 9.7 or later (docs/DEPENDING.md). The Gradle wrapper is 9.9.3.
 
 ## [1.4.1] - 2026-10-16
 

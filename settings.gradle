@@ -7,6 +7,13 @@ pluginManagement {
 
 plugins {
     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+    // One source tree for several Minecraft versions: //? if comments switch version-specific code (docs/VERSIONS.md).
+    id 'dev.kikugie.stonecutter' version '0.10.1'
 }
 
 rootProject.name = 'hibiscuslib'
+
+// The Minecraft versions built, and the one committed code is written for (vcs), are in stonecutter.json.
+stonecutter {
+    create(rootProject, file('stonecutter.json'))
+}

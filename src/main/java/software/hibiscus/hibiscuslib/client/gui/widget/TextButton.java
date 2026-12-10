@@ -51,7 +51,7 @@ public class TextButton extends HibiscusButton {
             icon.draw(graphics, x, getY() + (getHeight() - 16) / 2);
             x += 18;
         }
-        int color = accent && active ? theme().color(isHoveredOrFocused() ? HibiscusTheme.ACCENT_HOVER : HibiscusTheme.ACCENT) : labelColor();
+        int color = accent && active ? theme().color(isHighlighted() ? HibiscusTheme.ACCENT_HOVER : HibiscusTheme.ACCENT) : labelColor();
         graphics.text(font(), label, x, getY() + (getHeight() - 8) / 2 + (isPressed() ? 1 : 0), color, false);
     }
 }

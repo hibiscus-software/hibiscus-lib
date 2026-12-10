@@ -144,6 +144,23 @@ public class ListWidget<T> extends AbstractScrollArea {
         return mouseY >= getY() && index >= 0 && index < rows.size() ? index : -1;
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if >=26.4 {
+    /*@Override
+    protected void extractScrollbar(GuiGraphicsExtractor graphics) {
+        extractScrollbar(graphics, graphics.mouseX(), graphics.mouseY());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         HibiscusTheme theme = HibiscusTheme.current();
@@ -187,6 +204,7 @@ public class ListWidget<T> extends AbstractScrollArea {
         }
     }
 
+    //? if <26.4
     @Override
     protected void extractScrollbar(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         if (scrollable()) {

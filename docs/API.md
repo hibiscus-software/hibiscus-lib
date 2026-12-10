@@ -118,8 +118,14 @@ Things to know:
 
 - Register sidebar buttons that want a key mapping during mod construction; key mappings are collected before
   `FMLClientSetupEvent`.
-- Don't build `ItemStack`s during mod construction or setup (26.3 hasn't bound data components yet): pass
+- Don't build `ItemStack`s during mod construction or setup (data components aren't bound yet then): pass
   `ButtonSpec.item(() -> new ItemStack(...))` a supplier.
+- The toolkit is the same on every Minecraft version Hibiscus Lib supports. Its render methods keep
+  `(graphics, mouseX, mouseY, a)` on 26.4 too, where vanilla's take only `graphics`: override
+  `HibiscusWidget.extractContents`, `HibiscusButton.extractContents`, `Panel.extractWidgetRenderState`,
+  `BaseScreen.extractPanel` / `extractForeground` (or `BaseScreen.extractRenderState`) with those parameters on both.
+  `isHighlighted()`, `isVisible()` and `setVisible(...)` (26.4's names) work on 26.3's Hibiscus widgets too. See
+  [VERSIONS.md](VERSIONS.md).
 - Every client → server payload is untrusted: check permission (`PermissionLevels`), rank (`team.rankOf(sender)`) and
   rate (`RateLimiter`) in the handler, then save and sync.
 - Open the gallery with `/hibiscuslib widgets` (in a dev environment, or with `debug.widgetGallery = true`) to see every

@@ -1,7 +1,8 @@
 # Depending on Hibiscus Lib
 
-How Hibiscus Teams, Hibiscus Quests (and any other mod) build against Hibiscus Lib. All three use NeoGradle userdev,
-Java 25 and the same Minecraft version branches (see [RELEASING.md](RELEASING.md)).
+How Hibiscus Teams, Hibiscus Quests (and any other mod) build against Hibiscus Lib. All three use NeoGradle userdev
+and Java 25. Hibiscus Lib publishes a build of each version for every Minecraft version it supports (`1.5.0+26.3`,
+`1.5.0+26.4`; see [VERSIONS.md](VERSIONS.md)): depend on the one for your mod's Minecraft version.
 
 ## From GitHub Packages (normal builds and CI)
 
@@ -11,7 +12,8 @@ token even to read public packages.
 `gradle.properties` (the consumer's):
 
 ```properties
-hibiscuslib_version=1.1.0+26.3
+# <Hibiscus Lib version>+<your minecraft_version>
+hibiscuslib_version=1.5.0+26.3
 ```
 
 `build.gradle`:
@@ -42,7 +44,7 @@ A mod that only uses the Teams API (and makes Hibiscus Lib optional) can compile
 
 ```groovy
 dependencies {
-    compileOnly "software.hibiscus.hibiscuslib:hibiscuslib-api:1.0.0+26.3"
+    compileOnly "software.hibiscus.hibiscuslib:hibiscuslib-api:1.0.0+26.3"   // <API version>+<minecraft_version>
 }
 ```
 
@@ -90,6 +92,10 @@ collected.
 
 Two ways, both checked with a copy of the Hibiscus Teams template against this repository.
 
+Hibiscus Lib's build uses Stonecutter, which needs **Gradle 9.7 or later**, and an included build runs on the
+consumer's Gradle: run `./gradlew wrapper --gradle-version 9.9.3` in the consumer first, or the build stops with
+"Stonecutter requires at least Gradle 9.7.0".
+
 ### `includeBuild` (recommended)
 
 The consumer builds against your Hibiscus Lib checkout directly; a change in Lib is picked up by the next build of
@@ -98,11 +104,12 @@ Teams or Quests, with nothing to publish. Add to the consumer's `settings.gradle
 ```groovy
 // Develop against a local Hibiscus Lib checkout instead of the published jar, when there is one.
 // Point at it with -Phibiscuslib_dir=... or hibiscuslib_dir in ~/.gradle/gradle.properties; default ../hibiscus-lib.
+// Each Minecraft version is a subproject there (:26.3, :26.4): use the one for this mod's minecraft_version.
 def hibiscusLib = file(providers.gradleProperty('hibiscuslib_dir').getOrElse('../hibiscus-lib'))
 if (hibiscusLib.isDirectory()) {
     includeBuild(hibiscusLib) {
         dependencySubstitution {
-            substitute module('software.hibiscus.hibiscuslib:hibiscuslib') using project(':')
+            substitute module('software.hibiscus.hibiscuslib:hibiscuslib') using project(":${providers.gradleProperty('minecraft_version').get()}")
         }
     }
 }
@@ -111,14 +118,16 @@ if (hibiscusLib.isDirectory()) {
 With the three repositories cloned next to each other (`hibiscus-lib/`, `hibiscus-teams/`, `hibiscus-quests/`) nothing
 else is needed; otherwise set `hibiscuslib_dir`. The consumer's `runClient`, `runServer` and `runGameTestServer` then
 load Hibiscus Lib from your checkout (built as a jar on the way), and Hibiscus Lib's own game tests run alongside
-the consumer's.
+the consumer's. The included build compiles Hibiscus Lib's processed sources for that Minecraft version, whichever
+version is active in the checkout.
 
 When the directory isn't there (CI, or someone who only has Teams), the substitution is skipped and the GitHub
 Packages version is used, so the same `settings.gradle` works everywhere.
 
 ### `mavenLocal`
 
-Publish Lib to `~/.m2` and point the consumer at it:
+Publish Lib to `~/.m2` (every Minecraft version's build, or `:26.3:publishToMavenLocal` for one) and point the
+consumer at it:
 
 ```sh
 # in hibiscus-lib/

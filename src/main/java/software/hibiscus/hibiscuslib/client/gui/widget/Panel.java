@@ -93,11 +93,25 @@ public class Panel extends AbstractContainerWidget {
         return 0;
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         drawBackground(graphics, style, getX(), getY(), getWidth(), getHeight());
         for (AbstractWidget child : children) {
+            //? if >=26.4 {
+            /*child.extractRenderState(graphics);
+            *///?} else {
             child.extractRenderState(graphics, mouseX, mouseY, a);
+            //?}
         }
     }
 

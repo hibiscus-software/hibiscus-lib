@@ -26,29 +26,32 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
-      # Compiles, checks the API's Javadoc and builds the mod and API jars.
+      # Compiles, checks the API's Javadoc and builds the mod and API jars, for every Minecraft version in
+      # stonecutter.json (each is a subproject, versions/<minecraft_version>).
       - name: Build with Gradle
         run: ./gradlew build
 
-      # The same game tests release.yml runs, so a failure shows up here rather than on a pushed tag.
+      # The same game tests release.yml runs, on every Minecraft version, so a failure shows up here rather than on a
+      # pushed tag.
       - name: Run game tests
         run: ./gradlew runGameTestServer
 
-      # The classes just compiled, run on the oldest NeoForge in neo_version_range without recompiling, so a call
-      # that newer builds changed shows up as a linkage error. JEI doesn't load on 26.3.0.0-beta, hence no_jei.
-      # The Minecraft workspace is set up afresh, without the build or configuration cache: otherwise the one made
-      # for neo_version comes back from the cache (deleting build/neoForm alone isn't enough), and the run fails with
-      # a NoClassDefFoundError for a newer NeoForge interface.
+      # The classes just compiled, run on each version's oldest NeoForge (neo_version_floor) without recompiling, so a
+      # call that newer builds changed shows up as a linkage error. JEI doesn't load on the x.0.0-beta builds, hence
+      # no_jei. The Minecraft workspaces are set up afresh, without the build or configuration cache: otherwise the
+      # ones made for neo_version come back from the cache (deleting build/neoForm alone isn't enough), and the run
+      # fails with a NoClassDefFoundError for a newer NeoForge interface.
       - name: Run game tests on the oldest NeoForge
         run: |
-          rm -rf build/neoForm
-          ./gradlew runGameTestServer -x compileJava -x compileApiJava -Pneo_version=26.3.0.0-beta -Pno_jei --no-configuration-cache --no-build-cache
+          rm -rf versions/*/build/neoForm
+          ./gradlew runGameTestServer -x compileJava -x compileApiJava -Pneo_floor -Pno_jei --no-configuration-cache --no-build-cache
 
-      # Every build's jars (the mod and the API), downloadable from the run's Summary page for 30 days.
+      # Every build's jars (the mod and the API, for each Minecraft version), downloadable from the run's Summary page
+      # for 30 days.
       - name: Upload jars
         uses: actions/upload-artifact@v4
         with:
           name: hibiscuslib-${{ github.sha }}
-          path: build/libs/*.jar
+          path: versions/*/build/libs/*.jar
           if-no-files-found: error
           retention-days: 30

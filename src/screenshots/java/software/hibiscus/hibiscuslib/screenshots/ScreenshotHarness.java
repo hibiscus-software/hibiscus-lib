@@ -261,7 +261,11 @@ public final class ScreenshotHarness {
         if (minecraft.gui.screen() instanceof InventoryScreen screen) {
             for (GuiEventListener child : screen.children()) {
                 if (child instanceof ImageButton button) {
+                    //? if >=26.4 {
+                    /*button.onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0, false));
+                    *///?} else {
                     button.onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0));
+                    //?}
                     return;
                 }
             }

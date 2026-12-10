@@ -1,11 +1,11 @@
 # Hibiscus Lib
 
-The shared library behind the Hibiscus mods for NeoForge (Minecraft 26.3): the inventory button bar every Hibiscus
-mod opens from, a themeable GUI toolkit, config and networking helpers, and the **Teams API** that lets mods keep
-data per team whether or not a teams mod is installed.
+The shared library behind the Hibiscus mods for NeoForge (Minecraft 26.3 and 26.4): the inventory button bar every
+Hibiscus mod opens from, a themeable GUI toolkit, config and networking helpers, and the **Teams API** that lets mods
+keep data per team whether or not a teams mod is installed.
 
-On its own it adds no blocks or items; install it when a Hibiscus mod asks for it. It needs Minecraft 26.3 and
-NeoForge 26.3.0.0-beta or later.
+On its own it adds no blocks or items; install it when a Hibiscus mod asks for it. Each release has a jar per
+Minecraft version: `+26.3` needs NeoForge 26.3.0.0-beta or later, `+26.4` NeoForge 26.4.0.0-beta or later.
 
 - **[Hibiscus Teams](https://github.com/hibiscus-software/hibiscus-teams)**: player teams, built on the Teams API.
 - **[Hibiscus Quests](https://github.com/hibiscus-software/hibiscus-quests)**: a quest book with progress per team.
@@ -108,13 +108,15 @@ team.markDirty();
 Java 25 and the Gradle wrapper:
 
 ```sh
-./gradlew build                 # the mod and API jars, in build/libs
-./gradlew runGameTestServer     # the game tests
-./gradlew runClient             # a dev client (with JEI)
-./gradlew runScreenshotClient   # screenshots of the GUI at every scale, into run/screenshotClient/screenshots
+./gradlew build                       # the mod and API jars for every Minecraft version, in versions/<mc>/build/libs
+./gradlew runGameTestServer           # the game tests, on every Minecraft version
+./gradlew :26.4:runClient             # a dev client (with JEI) on one Minecraft version
+./gradlew :26.4:runScreenshotClient   # screenshots of the GUI at every scale, into run/26.4/screenshotClient/screenshots
 ```
 
-Releases: [docs/RELEASING.md](docs/RELEASING.md). Changes: [CHANGELOG.md](CHANGELOG.md).
+One source tree builds every Minecraft version, with [Stonecutter](https://stonecutter.kikugie.dev/):
+[docs/VERSIONS.md](docs/VERSIONS.md). Releases: [docs/RELEASING.md](docs/RELEASING.md). Changes:
+[CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

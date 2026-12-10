@@ -69,6 +69,16 @@ public class TextInput extends EditBox {
         setTextColorUneditable(theme.color(HibiscusTheme.TEXT_DISABLED));
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         if (!isVisible()) {
@@ -89,7 +99,11 @@ public class TextInput extends EditBox {
         setY(y + (getHeight() - 8) / 2);
         setWidth(width - PADDING * 2);
         try {
+            //? if >=26.4 {
+            /*super.extractWidgetRenderState(graphics);
+            *///?} else {
             super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+            //?}
         } finally {
             setWidth(width);
             setBordered(true);

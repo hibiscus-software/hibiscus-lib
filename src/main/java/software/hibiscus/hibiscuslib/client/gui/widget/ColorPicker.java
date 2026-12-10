@@ -124,7 +124,7 @@ public class ColorPicker extends Panel {
         protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
             HibiscusTheme theme = theme();
             boolean current = rgb == color;
-            int edge = current || isHoveredOrFocused() ? theme.accent() : theme.color(HibiscusTheme.PANEL_SHADOW);
+            int edge = current || isHighlighted() ? theme.accent() : theme.color(HibiscusTheme.PANEL_SHADOW);
             graphics.fill(getX(), getY(), getRight(), getBottom(), edge);
             graphics.fill(getX() + (current ? 2 : 1), getY() + (current ? 2 : 1), getRight() - (current ? 2 : 1),
                     getBottom() - (current ? 2 : 1), 0xFF000000 | rgb);

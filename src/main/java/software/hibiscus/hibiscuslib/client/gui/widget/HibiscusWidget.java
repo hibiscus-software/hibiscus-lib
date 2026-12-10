@@ -48,6 +48,16 @@ public abstract class HibiscusWidget extends AbstractWidget {
         return (T) this;
     }
 
+    //? if >=26.4 {
+    /*// 26.4 reads the mouse and partial tick from graphics; this passes them on to the method below, which keeps
+    // the same signature on every Minecraft version.
+    @Override
+    protected final void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        extractWidgetRenderState(graphics, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+    }
+    *///?}
+
+    //? if <26.4
     @Override
     protected final void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         extractContents(graphics, mouseX, mouseY, a);
@@ -60,6 +70,24 @@ public abstract class HibiscusWidget extends AbstractWidget {
     }
 
     protected abstract void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a);
+
+    //? if <26.4 {
+    // Hovered or focused, under 26.4's name for it, so subclasses use one name on every Minecraft version.
+    public boolean isHighlighted() {
+        return isHoveredOrFocused();
+    }
+    //?}
+
+    //? if <26.4 {
+    // 26.4's accessors for visible (protected from 26.4), so callers use one name on every Minecraft version.
+    public boolean isVisible() {
+        return visible;
+    }
+
+    public void setVisible(boolean visible) {
+        this.visible = visible;
+    }
+    //?}
 
     @Override
     protected void updateWidgetNarration(NarrationElementOutput output) {
